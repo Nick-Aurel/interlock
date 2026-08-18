@@ -18,6 +18,9 @@ button, textarea, select { font: inherit; }
 
 .page { max-width: 1200px; margin: 0 auto; padding: 24px; }
 .banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   border: 1px solid var(--accent);
   background: #142018;
   color: var(--accent);
@@ -25,8 +28,18 @@ button, textarea, select { font: inherit; }
   letter-spacing: 0.02em;
   margin-bottom: 20px;
 }
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
 h1 { font-size: 28px; margin: 0 0 6px; font-weight: 600; }
-.sub { color: var(--muted); margin: 0 0 24px; }
+.sub { color: var(--muted); margin: 0; }
+.meta { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.stmt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); max-width: 420px; }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }

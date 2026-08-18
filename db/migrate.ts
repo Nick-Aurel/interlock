@@ -6,6 +6,7 @@ const files = [
   "001_schema.sql",
   "004_vector_indexes.sql",
   "002_rbac.sql",
+  "003_audit.sql",
 ];
 
 function loadEnv() {

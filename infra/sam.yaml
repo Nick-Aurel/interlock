@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Interlock permit mediation. One invocation, one SERIALIZABLE grant transaction.
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+  ExecuteDatabaseUrl:
+    Type: String
+    NoEcho: true
+  McpDatabaseUrl:
+    Type: String
+    NoEcho: true
+  AuditBucket:
+    Type: String
+    Default: interlock-audit
+
+Globals:
+  Function:
+    Timeout: 29
+    MemorySize: 512
+    Runtime: nodejs20.x
+
+Resources:
+  GrantFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: interlock-grant
+      Handler: index.handler
+      CodeUri: ../lambda-dist/
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          EXECUTE_DATABASE_URL: !Ref ExecuteDatabaseUrl
+          MCP_DATABASE_URL: !Ref McpDatabaseUrl
+          AUDIT_BUCKET: !Ref AuditBucket
+          AWS_REGION: us-east-1
+          BEDROCK_EMBEDDING_MODEL: amazon.titan-embed-text-v2:0
+          BEDROCK_PARSE_MODEL: anthropic.claude-sonnet-4-20250514-v1:0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource: !Sub "arn:aws:s3:::${AuditBucket}/*"
+      Events:
+        Grant:
+          Type: HttpApi
+          Properties:
+            Path: /grant
+            Method: POST
+        Release:
+          Type: HttpApi
+          Properties:
+            Path: /release
+            Method: POST
+        Handover:
+          Type: HttpApi
+          Properties:
+            Path: /handover
+            Method: GET
+        Crews:
+          Type: HttpApi
+          Properties:
+            Path: /crews
+            Method: GET
+        Audit:
+          Type: HttpApi
+          Properties:
+            Path: /audit
+            Method: GET
+        AuditExport:
+          Type: HttpApi
+          Properties:
+            Path: /audit/export
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com"

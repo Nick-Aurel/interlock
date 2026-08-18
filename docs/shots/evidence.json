@@ -1,0 +1,277 @@
+{
+  "held": {
+    "implicatedAssetIds": [
+      "a1000000-0000-4000-8000-000000000001"
+    ],
+    "implicatedAssets": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000001",
+        "code": "line-12B",
+        "canonicalName": "North Feeder 12"
+      }
+    ],
+    "aliases": [
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "the north feeder",
+        "distance": 0.00021877882907661572
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "circuit 12 Bravo on the river crossing",
+        "distance": 0.0002353489048041446
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000004",
+        "assetCode": "elev-mr",
+        "alias": "elevator machine room disconnect",
+        "distance": 0.546821261279245
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "NF-12",
+        "distance": 0.5500701859656141
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000003",
+        "assetCode": "mov-441",
+        "alias": "MOV-441",
+        "distance": 0.5534862407413031
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000002",
+        "assetCode": "west-bus",
+        "alias": "west substation bus",
+        "distance": 0.5639799259847109
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000005",
+        "assetCode": "wtg-7",
+        "alias": "wind turbine 7 nacelle lock",
+        "distance": 0.5646866132225575
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000002",
+        "assetCode": "west-bus",
+        "alias": "the west bus",
+        "distance": 0.5652048717378101
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000003",
+        "assetCode": "mov-441",
+        "alias": "the valve by the pump house",
+        "distance": 0.5693644926898844
+      }
+    ],
+    "precedents": [
+      {
+        "id": "b41753a2-ac12-4375-a46e-e6e2a2308697",
+        "title": "Near-miss: two beliefs about the north feeder",
+        "narrative": "A switching crew treated the north feeder as de-energized while a line gang was still on circuit 12 Bravo at the river crossing. No shared radio channel. The lock record named NF-12; the field crew said north feeder. Same asset. Different words. The work was stopped after a spotter noticed both tags.",
+        "distance": 0.00022718304257240973
+      }
+    ],
+    "humanMustAuthorize": true,
+    "kind": "claim_held",
+    "permitId": "99ed718b-aebe-4182-9674-64de04c5f25e",
+    "crewId": "c1000000-0000-4000-8000-000000000001",
+    "utterance": "lock out circuit 12 Bravo on the river crossing",
+    "reason": "Claim held. Human authority must still authorize work."
+  },
+  "refused": {
+    "implicatedAssetIds": [
+      "a1000000-0000-4000-8000-000000000001"
+    ],
+    "implicatedAssets": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000001",
+        "code": "line-12B",
+        "canonicalName": "North Feeder 12"
+      }
+    ],
+    "aliases": [
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "the north feeder",
+        "distance": 0.00020939109212747553
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "circuit 12 Bravo on the river crossing",
+        "distance": 0.00023281570084598968
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000004",
+        "assetCode": "elev-mr",
+        "alias": "elevator machine room disconnect",
+        "distance": 0.5457934223044005
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000001",
+        "assetCode": "line-12B",
+        "alias": "NF-12",
+        "distance": 0.5497776597605732
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000003",
+        "assetCode": "mov-441",
+        "alias": "MOV-441",
+        "distance": 0.5533513687091844
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000005",
+        "assetCode": "wtg-7",
+        "alias": "wind turbine 7 nacelle lock",
+        "distance": 0.5637220144271851
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000002",
+        "assetCode": "west-bus",
+        "alias": "west substation bus",
+        "distance": 0.5639925453644975
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000002",
+        "assetCode": "west-bus",
+        "alias": "the west bus",
+        "distance": 0.5652349254348911
+      },
+      {
+        "assetId": "a1000000-0000-4000-8000-000000000003",
+        "assetCode": "mov-441",
+        "alias": "the valve by the pump house",
+        "distance": 0.568703758352316
+      }
+    ],
+    "precedents": [],
+    "humanMustAuthorize": true,
+    "kind": "refused",
+    "permitId": "24e783f3-fc03-4e20-bf91-7ef6b8500d25",
+    "crewId": "c1000000-0000-4000-8000-000000000002",
+    "utterance": "isolating the north feeder",
+    "reason": "Refused. Transmission Line Gang holds the isolation on this asset under permit 99ed718b-aebe-4182-9674-64de04c5f25e.",
+    "holdingCrewName": "Transmission Line Gang",
+    "collidingPermitId": "99ed718b-aebe-4182-9674-64de04c5f25e",
+    "collidingUtterance": "lock out circuit 12 Bravo on the river crossing"
+  },
+  "exportResult": {
+    "parsed": 214,
+    "loaded": 59,
+    "localPath": "/Users/nick-aurelmugirashaka/Hackathons/interlock/audit-export/ccloud-audit-20260818T220712Z.json",
+    "s3Key": null,
+    "ccloudRequested": false
+  },
+  "holds": [
+    {
+      "asset_code": "line-12B",
+      "canonical_name": "North Feeder 12",
+      "crew_name": "Transmission Line Gang",
+      "permit_id": "99ed718b-aebe-4182-9674-64de04c5f25e",
+      "utterance": "lock out circuit 12 Bravo on the river crossing",
+      "claimed_at": "2026-08-18 22:07:12.783183+00"
+    }
+  ],
+  "audit": [
+    {
+      "occurred_at": "2026-08-18 22:07:12.869095+00",
+      "action": "refuse",
+      "crew_id": "c1000000-0000-4000-8000-000000000002",
+      "crew_name": "Substation Switching",
+      "permit_id": "24e783f3-fc03-4e20-bf91-7ef6b8500d25",
+      "detail": {
+        "aliases": [
+          {
+            "alias": "the north feeder",
+            "assetCode": "line-12B",
+            "assetId": "a1000000-0000-4000-8000-000000000001",
+            "distance": 0.00020939109212747553
+          },
+          {
+            "alias": "circuit 12 Bravo on the river crossing",
+            "assetCode": "line-12B",
+            "assetId": "a1000000-0000-4000-8000-000000000001",
+            "distance": 0.00023281570084598968
+          },
+          {
+            "alias": "elevator machine room disconnect",
+            "assetCode": "elev-mr",
+            "assetId": "a1000000-0000-4000-8000-000000000004",
+            "distance": 0.5457934223044005
+          },
+          {
+            "alias": "NF-12",
+            "assetCode": "line-12B",
+            "assetId": "a1000000-0000-4000-8000-000000000001",
+            "distance": 0.5497776597605732
+          },
+          {
+            "alias": "MOV-441",
+            "assetCode": "mov-441",
+            "assetId": "a1000000-0000-4000-8000-000000000003",
+            "distance": 0.5533513687091844
+          },
+          {
+            "alias": "wind turbine 7 nacelle lock",
+            "assetCode": "wtg-7",
+            "assetId": "a1000000-0000-4000-8000-000000000005",
+            "distance": 0.5637220144271851
+          },
+          {
+            "alias": "west substation bus",
+            "assetCode": "west-bus",
+            "assetId": "a1000000-0000-4000-8000-000000000002",
+            "distance": 0.5639925453644975
+          },
+          {
+            "alias": "the west bus",
+            "assetCode": "west-bus",
+            "assetId": "a1000000-0000-4000-8000-000000000002",
+            "distance": 0.5652349254348911
+          }
+        ],
+        "collidingPermitId": "99ed718b-aebe-4182-9674-64de04c5f25e",
+        "implicated": [
+          "line-12B"
+        ],
+        "reason": "Refused. Transmission Line Gang holds the isolation on this asset under permit 99ed718b-aebe-4182-9674-64de04c5f25e."
+      },
+      "cluster_user": "agent-propose",
+      "statement": "INSERT INTO \"\".\"\".permits(id, crew_id, utterance, utterance_embedding, status, reason, colliding_permit_id) VALUES ($1, $2, $3, $4::VECTOR, $5, $6, $7)",
+      "event_timestamp": "2026-08-18T22:07:12.870Z"
+    },
+    {
+      "occurred_at": "2026-08-18 22:07:12.783183+00",
+      "action": "grant",
+      "crew_id": "c1000000-0000-4000-8000-000000000001",
+      "crew_name": "Transmission Line Gang",
+      "permit_id": "99ed718b-aebe-4182-9674-64de04c5f25e",
+      "detail": {
+        "aliases": [
+          {
+            "alias": "the north feeder",
+            "assetCode": "line-12B",
+            "assetId": "a1000000-0000-4000-8000-000000000001",
+            "distance": 0.00021877882907661572
+          },
+          {
+            "alias": "circuit 12 Bravo on the river crossing",
+            "assetCode": "line-12B",
+            "assetId": "a1000000-0000-4000-8000-000000000001",
+            "distance": 0.0002353489048041446
+          }
+        ],
+        "implicated": [
+          "line-12B"
+        ]
+      },
+      "cluster_user": "agent-propose",
+      "statement": "INSERT INTO \"\".\"\".audit_events(permit_id, crew_id, action, detail) VALUES ($1, $2, 'grant', $3::JSONB)",
+      "event_timestamp": "2026-08-18T22:07:12.797Z"
+    }
+  ]
+}

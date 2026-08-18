@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Interlock architecture</title>
+  <style>
+    html, body { margin: 0; background: #0f1410; color: #e8efe6; font-family: "IBM Plex Sans", "Segoe UI", sans-serif; }
+    .wrap { width: 1200px; min-height: 760px; padding: 36px 40px; box-sizing: border-box; }
+    h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+    .lede { color: #9aa894; margin: 0 0 28px; font-size: 14px; }
+    .row { display: flex; gap: 24px; align-items: stretch; }
+    .box { background: #1a211c; border: 1px solid #81b29a; padding: 16px 12px; text-align: center; flex: 1; min-height: 72px; }
+    .box.gold { border-color: #f2cc8f; }
+    .box.mute { border-color: #9aa894; }
+    .box strong { display: block; font-size: 15px; margin-bottom: 6px; }
+    .box span { color: #9aa894; font-size: 12px; }
+    .arrow { color: #81b29a; align-self: center; font-size: 20px; }
+    .panel { margin-top: 28px; background: #142018; border: 1px solid #2c382f; padding: 22px 24px; }
+    .panel h2 { color: #81b29a; font-size: 16px; font-weight: 600; margin: 0 0 14px; }
+    .panel p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+    .foot { margin-top: 22px; color: #9aa894; font-size: 13px; line-height: 1.5; }
+    .inv { color: #e8efe6; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Interlock — isolation memory</h1>
+    <p class="lede">The agent grants or refuses the claim. A human still authorizes work.</p>
+    <div class="row">
+      <div class="box"><strong>Crew UI</strong><span>plain-language request</span></div>
+      <div class="arrow">→</div>
+      <div class="box"><strong>Lambda mediation</strong><span>one invocation per request</span></div>
+      <div class="arrow">→</div>
+      <div class="box gold"><strong>Amazon Bedrock</strong><span>Titan embed + Claude parse</span></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div class="box" style="flex:2"><strong>CockroachDB</strong><span>SERIALIZABLE grant txn as agent-propose</span></div>
+      <div class="box mute"><strong>MCP agent-read</strong><span>read-only, never writes</span></div>
+      <div class="box gold"><strong>S3 audit bucket</strong><span>ccloud SQL-audit JSON</span></div>
+    </div>
+    <div class="panel">
+      <h2>Grant transaction (agent-propose) — one SERIALIZABLE unit</h2>
+      <p>1. SCOPE — Vector-search aliases (and active permit text). Over-fetch, then keep asset_ids under a cosine cutoff. ANN never decides conflict.</p>
+      <p>2. MUTEX — INSERT isolation_claims. Partial unique index on asset_id WHERE status='held'. Collision → refuse, name the holding crew.</p>
+      <p>3. RECALL — Vector-search precedents on the same snapshot. Display only. Never used as the lock.</p>
+      <p>4. LEDGER — Write permit + audit_events in the same commit. Fail closed if DB or embeddings are down.</p>
+      <p class="foot">Service accounts: agent-read SELECT · agent-propose INSERT grant path · agent-execute UPDATE release<br/>
+      ccloud: node kill, RBAC provision, audit-log export → S3. EXPERIMENTAL_AUDIT on permits and isolation_claims.<br/>
+      Writes never traverse MCP. Read-only consent is honored.</p>
+    </div>
+    <p class="inv">Invariant: two crews must never hold conflicting isolation state on the same asset.</p>
+    <p class="foot">If the memory layer is unavailable, no permit is issued and work stops.<br/>
+    CockroachDB: Distributed Vector Indexing · ccloud CLI · Cloud Managed MCP (read-only)<br/>
+    AWS: Bedrock (Titan + Claude) · Lambda (mediation) · S3 (audit evidence)</p>
+  </div>
+</body>
+</html>

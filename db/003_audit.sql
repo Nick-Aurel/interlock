@@ -4,6 +4,10 @@
 
 USE interlock;
 
+ALTER TABLE isolation_claims SET (schema_locked = false);
+ALTER TABLE permits SET (schema_locked = false);
+ALTER TABLE audit_events SET (schema_locked = false);
+
 ALTER TABLE isolation_claims EXPERIMENTAL_AUDIT SET READ WRITE;
 ALTER TABLE permits EXPERIMENTAL_AUDIT SET READ WRITE;
-ALTER TABLE audit_events EXPERIMENTAL_AUDIT SET WRITE;
+ALTER TABLE audit_events EXPERIMENTAL_AUDIT SET READ WRITE;

@@ -598,25 +598,56 @@ export async function listCrews() {
   return res.rows;
 }
 
-export async function auditJoin(permitId: string) {
-  const res = await readPool().query(
-    `SELECT
-        e.occurred_at,
-        e.action,
-        e.crew_id,
-        e.permit_id,
-        e.detail,
-        a.payload->>'user' AS cluster_user,
-        a.payload->>'statement' AS statement,
-        (a.payload->>'timestamp')::timestamptz AS event_timestamp
-     FROM audit_events e
-     LEFT JOIN audit_ccloud a
-       ON (a.payload->>'timestamp')::timestamptz
-          BETWEEN e.occurred_at - INTERVAL '2 seconds'
-          AND e.occurred_at + INTERVAL '2 seconds'
-     WHERE e.permit_id = $1
-     ORDER BY e.occurred_at`,
+export type AuditJoinRow = {
+  occurred_at: string;
+  action: string;
+  crew_id: string;
+  crew_name: string | null;
+  permit_id: string;
+  detail: unknown;
+  cluster_user: string | null;
+  statement: string | null;
+  event_timestamp: string | null;
+};
+
+const AUDIT_JOIN_SQL = `
+SELECT
+    e.occurred_at::STRING AS occurred_at,
+    e.action,
+    e.crew_id::STRING AS crew_id,
+    cr.name AS crew_name,
+    e.permit_id::STRING AS permit_id,
+    e.detail,
+    a.payload->>'user' AS cluster_user,
+    a.payload->>'statement' AS statement,
+    (a.payload->>'timestamp')::STRING AS event_timestamp
+ FROM audit_events e
+ LEFT JOIN crews cr ON cr.id = e.crew_id
+ LEFT JOIN LATERAL (
+   SELECT payload
+   FROM audit_ccloud
+   WHERE (payload->>'timestamp')::timestamptz
+         BETWEEN e.occurred_at - INTERVAL '8 seconds'
+         AND e.occurred_at + INTERVAL '8 seconds'
+   ORDER BY abs(
+     extract(epoch FROM (payload->>'timestamp')::timestamptz - e.occurred_at)
+   )
+   LIMIT 1
+ ) a ON true
+`;
+
+export async function auditJoin(permitId: string): Promise<AuditJoinRow[]> {
+  const res = await readPool().query<AuditJoinRow>(
+    `${AUDIT_JOIN_SQL} WHERE e.permit_id = $1 ORDER BY e.occurred_at`,
     [permitId],
+  );
+  return res.rows;
+}
+
+export async function listRecentAudit(limit = 40): Promise<AuditJoinRow[]> {
+  const res = await readPool().query<AuditJoinRow>(
+    `${AUDIT_JOIN_SQL} ORDER BY e.occurred_at DESC LIMIT $1`,
+    [limit],
   );
   return res.rows;
 }

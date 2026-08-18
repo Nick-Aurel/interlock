@@ -10,9 +10,10 @@
 
 | | |
 |---|---|
-| **Demo video (2:xx)** | LINK — YouTube or Vimeo, public |
-| **Live demo** | LINK |
+| **Demo video (2:xx)** | LINK — YouTube or Vimeo, public. Recording card: [docs/demo-shots.md](docs/demo-shots.md) |
+| **Live demo** | `http://localhost:3000` after `npm run dev` |
 | **Architecture diagram** | [docs/architecture.png](docs/architecture.png) |
+| **Demo stills** | [docs/shots/](docs/shots/) |
 
 ---
 
@@ -355,6 +356,10 @@ AUDIT_BUCKET=interlock-audit
 ### 2. Provision the cluster and service accounts
 
 ```bash
+# Local 3-node cluster (shot 1 kills node 3 mid-grant)
+npm run cluster:start
+
+# Or CockroachDB Cloud:
 ccloud cluster create interlock --plan standard --region us-east-1
 # record CLUSTER_ID, then:
 ./scripts/provision-rbac.sh
@@ -383,13 +388,22 @@ npm run dev
 Crew UI on `http://localhost:3000`. Grant path talks to CockroachDB as
 `agent-propose`. MCP inspector talks as `agent-read`.
 
+Shot 3 in one click: **Run semantic collision**. Shot 4: **Export audit**.
+Recording order for the four video shots: [docs/demo-shots.md](docs/demo-shots.md).
+
+```bash
+npm run kill-node          # shot 1, while a grant is in flight
+npm run export:audit       # parse SQL-audit logs, upload S3, load join table
+npm run capture:shots      # regenerate stills in docs/shots/
+```
+
 ### 5. Deploy
 
 ```bash
-# Lambda mediation
+# Lambda mediation (same grantClaim() as the Next.js route)
 npm run deploy:lambda
 
-# Audit export
+# Audit export: SQL-audit logs → JSON → S3 → audit_ccloud join
 ./scripts/export-audit.sh
 ```
 

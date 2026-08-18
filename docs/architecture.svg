@@ -1,42 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
-  <rect width="1200" height="720" fill="#0f1410"/>
-  <text x="40" y="48" fill="#e8efe6" font-family="sans-serif" font-size="28" font-weight="600">Interlock  isolation memory</text>
-  <text x="40" y="76" fill="#9aa894" font-family="sans-serif" font-size="14">The agent grants or refuses the claim. A human still authorizes work.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#81b29a"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f2cc8f"/>
+    </marker>
+    <marker id="arrowMute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa894"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="760" fill="#0f1410"/>
+  <text x="40" y="44" fill="#e8efe6" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="26" font-weight="600">Interlock — isolation memory</text>
+  <text x="40" y="70" fill="#9aa894" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="14">The agent grants or refuses the claim. A human still authorizes work.</text>
 
-  <rect x="40" y="110" width="220" height="90" fill="#1a211c" stroke="#81b29a"/>
-  <text x="150" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Crew UI</text>
-  <text x="150" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">plain-language request</text>
+  <rect x="40" y="100" width="200" height="86" fill="#1a211c" stroke="#81b29a"/>
+  <text x="140" y="136" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Crew UI</text>
+  <text x="140" y="158" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">plain-language request</text>
 
-  <rect x="320" y="110" width="240" height="90" fill="#1a211c" stroke="#81b29a"/>
-  <text x="440" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Lambda mediation</text>
-  <text x="440" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">one invocation per request</text>
+  <rect x="300" y="100" width="220" height="86" fill="#1a211c" stroke="#81b29a"/>
+  <text x="410" y="136" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Lambda mediation</text>
+  <text x="410" y="158" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">one invocation per request</text>
 
-  <rect x="620" y="90" width="240" height="70" fill="#1a211c" stroke="#f2cc8f"/>
-  <text x="740" y="120" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Amazon Bedrock</text>
-  <text x="740" y="142" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">Titan embed + Claude parse</text>
+  <rect x="590" y="88" width="230" height="54" fill="#1a211c" stroke="#f2cc8f"/>
+  <text x="705" y="112" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="15">Amazon Bedrock</text>
+  <text x="705" y="132" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">Titan embed + Claude parse</text>
 
-  <rect x="620" y="180" width="240" height="70" fill="#1a211c" stroke="#81b29a"/>
-  <text x="740" y="210" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">CockroachDB</text>
-  <text x="740" y="232" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">SERIALIZABLE grant txn</text>
+  <rect x="590" y="154" width="230" height="54" fill="#1a211c" stroke="#81b29a"/>
+  <text x="705" y="178" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="15">CockroachDB</text>
+  <text x="705" y="196" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">SERIALIZABLE grant txn</text>
 
-  <rect x="920" y="110" width="240" height="90" fill="#1a211c" stroke="#9aa894"/>
-  <text x="1040" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">MCP agent-read</text>
-  <text x="1040" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">read-only, never writes</text>
+  <rect x="890" y="88" width="270" height="54" fill="#1a211c" stroke="#9aa894"/>
+  <text x="1025" y="112" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="15">MCP agent-read</text>
+  <text x="1025" y="132" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">read-only, never writes</text>
 
-  <line x1="260" y1="155" x2="320" y2="155" stroke="#81b29a" marker-end="url(#arrow)"/>
-  <line x1="560" y1="140" x2="620" y2="125" stroke="#f2cc8f"/>
-  <line x1="560" y1="170" x2="620" y2="215" stroke="#81b29a"/>
-  <line x1="860" y1="215" x2="920" y2="155" stroke="#9aa894"/>
+  <rect x="890" y="154" width="270" height="54" fill="#1a211c" stroke="#f2cc8f"/>
+  <text x="1025" y="178" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="15">S3 audit bucket</text>
+  <text x="1025" y="196" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">ccloud SQL-audit JSON</text>
 
-  <rect x="40" y="300" width="1120" height="280" fill="#142018" stroke="#2c382f"/>
-  <text x="60" y="336" fill="#81b29a" font-family="sans-serif" font-size="16">Grant transaction (agent-propose)  one SERIALIZABLE unit</text>
-  <text x="60" y="372" fill="#e8efe6" font-family="sans-serif" font-size="14">1. SCOPE  Vector-search aliases (and active permit text). Over-fetch, then keep asset_ids under a cosine cutoff. ANN never decides conflict.</text>
-  <text x="60" y="408" fill="#e8efe6" font-family="sans-serif" font-size="14">2. MUTEX  INSERT isolation_claims. Partial unique index on asset_id WHERE status='held'. Collision ’ refuse, name the holding crew.</text>
-  <text x="60" y="444" fill="#e8efe6" font-family="sans-serif" font-size="14">3. RECALL  Vector-search precedents on the same snapshot. Display only.</text>
-  <text x="60" y="480" fill="#e8efe6" font-family="sans-serif" font-size="14">4. LEDGER  Write permit + audit_events in the same commit. Fail closed if DB or embeddings are down.</text>
-  <text x="60" y="528" fill="#9aa894" font-family="sans-serif" font-size="14">Service accounts: agent-read SELECT · agent-propose INSERT grant path · agent-execute UPDATE release</text>
-  <text x="60" y="552" fill="#9aa894" font-family="sans-serif" font-size="14">ccloud: node kill, RBAC provision, audit-log export ’ S3. EXPERIMENTAL_AUDIT on permits and isolation_claims.</text>
+  <line x1="240" y1="143" x2="300" y2="143" stroke="#81b29a" marker-end="url(#arrow)"/>
+  <line x1="520" y1="128" x2="590" y2="115" stroke="#f2cc8f" marker-end="url(#arrowGold)"/>
+  <line x1="520" y1="158" x2="590" y2="181" stroke="#81b29a" marker-end="url(#arrow)"/>
+  <line x1="820" y1="181" x2="890" y2="181" stroke="#f2cc8f" marker-end="url(#arrowGold)"/>
+  <line x1="820" y1="181" x2="890" y2="115" stroke="#9aa894" marker-end="url(#arrowMute)"/>
 
-  <text x="40" y="640" fill="#e8efe6" font-family="sans-serif" font-size="14">Invariant: two crews must never hold conflicting isolation state on the same asset.</text>
-  <text x="40" y="664" fill="#9aa894" font-family="sans-serif" font-size="14">If the memory layer is unavailable, no permit is issued and work stops.</text>
+  <rect x="40" y="270" width="1120" height="300" fill="#142018" stroke="#2c382f"/>
+  <text x="60" y="304" fill="#81b29a" font-family="sans-serif" font-size="16">Grant transaction (agent-propose) — one SERIALIZABLE unit</text>
+  <text x="60" y="340" fill="#e8efe6" font-family="sans-serif" font-size="14">1. SCOPE — Vector-search aliases (and active permit text). Over-fetch, then keep asset_ids under a cosine cutoff. ANN never decides conflict.</text>
+  <text x="60" y="376" fill="#e8efe6" font-family="sans-serif" font-size="14">2. MUTEX — INSERT isolation_claims. Partial unique index on asset_id WHERE status='held'. Collision ? refuse, name the holding crew.</text>
+  <text x="60" y="412" fill="#e8efe6" font-family="sans-serif" font-size="14">3. RECALL — Vector-search precedents on the same snapshot. Display only. Never used as the lock.</text>
+  <text x="60" y="448" fill="#e8efe6" font-family="sans-serif" font-size="14">4. LEDGER — Write permit + audit_events in the same commit. Fail closed if DB or embeddings are down.</text>
+  <text x="60" y="500" fill="#9aa894" font-family="sans-serif" font-size="14">Service accounts: agent-read SELECT · agent-propose INSERT grant path · agent-execute UPDATE release</text>
+  <text x="60" y="528" fill="#9aa894" font-family="sans-serif" font-size="14">ccloud: node kill, RBAC provision, audit-log export ? S3. EXPERIMENTAL_AUDIT on permits and isolation_claims.</text>
+  <text x="60" y="556" fill="#9aa894" font-family="sans-serif" font-size="14">Writes never traverse MCP. Read-only consent is honored. The write path is SQL as agent-propose.</text>
+
+  <text x="40" y="620" fill="#e8efe6" font-family="sans-serif" font-size="14">Invariant: two crews must never hold conflicting isolation state on the same asset.</text>
+  <text x="40" y="648" fill="#9aa894" font-family="sans-serif" font-size="14">If the memory layer is unavailable, no permit is issued and work stops.</text>
+  <text x="40" y="688" fill="#81b29a" font-family="sans-serif" font-size="13">CockroachDB: Distributed Vector Indexing · ccloud CLI · Cloud Managed MCP (read-only)</text>
+  <text x="40" y="712" fill="#81b29a" font-family="sans-serif" font-size="13">AWS: Bedrock (Titan + Claude) · Lambda (mediation) · S3 (audit evidence)</text>
 </svg>

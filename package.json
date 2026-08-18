@@ -14,11 +14,14 @@
     "test:concurrency": "tsx scripts/concurrency-test.ts",
     "test:rbac": "tsx scripts/verify-rbac.ts",
     "test:bedrock": "tsx tests/bedrock.test.ts",
+    "test:audit": "tsx tests/audit.test.ts",
     "cluster:start": "bash scripts/start-cluster.sh",
     "cluster:stop": "bash scripts/stop-cluster.sh",
     "kill-node": "bash scripts/kill-node.sh",
-    "export:audit": "bash scripts/export-audit.sh",
-    "deploy:lambda": "esbuild src/lambda/handler.ts --bundle --platform=node --target=node20 --outfile=lambda-dist/index.js --external:@aws-sdk/*"
+    "reset:demo": "tsx scripts/reset-demo.ts",
+    "export:audit": "tsx scripts/export-audit.ts",
+    "capture:shots": "tsx scripts/capture-shots.ts",
+    "deploy:lambda": "bash scripts/deploy-lambda.sh"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.899.0",

@@ -13,3 +13,13 @@ flowchart LR
 ```
 
 The grant path is one SERIALIZABLE transaction: vector alias resolution (scope), exact-key claim insert (correctness), precedent recall (display), permit + audit write. If CockroachDB or embeddings are unavailable, no claim is granted.
+
+Three service accounts, no account holds two roles:
+
+| Account | Path |
+|---|---|
+| `agent-propose` | Grant/refuse INSERT on claims, permits, audit |
+| `agent-execute` | Release UPDATE after human authority |
+| `agent-read` | MCP + handover SELECT only |
+
+Demo stills for the four required shots live in [shots/](shots/).

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><title>Shot 1</title>
+<style>:root {
+  --bg: #0f1410;
+  --panel: #1a211c;
+  --ink: #e8efe6;
+  --muted: #9aa894;
+  --line: #2c382f;
+  --held: #7dcea0;
+  --refuse: #e07a5f;
+  --escalate: #f2cc8f;
+  --down: #c9ada7;
+  --accent: #81b29a;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+button, textarea, select { font: inherit; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border: 1px solid var(--accent);
+  background: #142018;
+  color: var(--accent);
+  padding: 12px 16px;
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+h1 { font-size: 28px; margin: 0 0 6px; font-weight: 600; }
+.sub { color: var(--muted); margin: 0; }
+.meta { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.stmt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); max-width: 420px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px;
+}
+.card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+label { display: block; color: var(--muted); font-size: 12px; margin: 8px 0 4px; }
+textarea, select {
+  width: 100%;
+  background: #101510;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+textarea { min-height: 88px; resize: vertical; }
+.row { display: flex; gap: 8px; margin-top: 12px; }
+button {
+  background: var(--accent);
+  color: #0f1410;
+  border: 0;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:disabled { opacity: 0.5; cursor: wait; }
+
+.decision { margin-top: 12px; padding: 12px; border: 1px solid var(--line); }
+.decision.claim_held { border-color: var(--held); }
+.decision.refused { border-color: var(--refuse); }
+.decision.escalated { border-color: var(--escalate); }
+.decision.memory_unavailable { border-color: var(--down); }
+.kind { font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em; }
+.kind.claim_held { color: var(--held); }
+.kind.refused { color: var(--refuse); }
+.kind.escalated { color: var(--escalate); }
+.kind.memory_unavailable { color: var(--down); }
+
+.sidebyside { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.quote { background: #101510; padding: 8px; font-size: 13px; min-height: 64px; }
+.quote strong { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+
+.handover { margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+
+.precedent { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+body { max-width: 1200px; margin: 0 auto; padding: 24px; }
+</style></head><body>
+<div class="banner">The human authority still authorizes. This agent is custodian and verifier, never issuer. If isolation memory is unavailable, no claim is granted and work stops.</div>
+<h1>Interlock</h1>
+<p class="sub">The agent that refuses.</p>
+<p class="meta">Shot 1 — node 3 killed mid-request. Claim still held on a surviving leaseholder.</p>
+       <div class="grid"><section class="card"><h2>Crew A</h2><div class="decision claim_held">
+    <div class="kind claim_held">claim held</div>
+    <p>Claim held. Human authority must still authorize work.</p>
+    <p>Assets: line-12B (North Feeder 12)</p>
+     <p>Claim recorded. A human authority still has to authorize the work.</p>
+  </div></section></div>
+</body></html>
