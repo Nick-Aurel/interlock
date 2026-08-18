@@ -50,9 +50,9 @@ async function counts() {
   const audits = await db.query(`SELECT count(*)::int AS n FROM audit_events`);
   await db.end();
   return {
-    held: held.rows[0].n as number,
-    refused: refused.rows[0].n as number,
-    audits: audits.rows[0].n as number,
+    held: Number(held.rows[0].n),
+    refused: Number(refused.rows[0].n),
+    audits: Number(audits.rows[0].n),
   };
 }
 

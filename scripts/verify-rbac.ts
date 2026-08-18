@@ -73,8 +73,18 @@ async function main() {
 
   const checks = [
     await expectOk(read, "SELECT count(*) FROM permits", "agent-read SELECT permits"),
-    await expectFail(read, "INSERT INTO audit_events (action) VALUES ('nope')", "agent-read cannot INSERT"),
-    await expectFail(read, "UPDATE permits SET status = 'released'", "agent-read cannot UPDATE"),
+    await expectOk(read, "SELECT count(*) FROM isolation_claims", "agent-read SELECT claims"),
+    await expectFail(
+      read,
+      "INSERT INTO audit_events (action) VALUES ('nope')",
+      "agent-read cannot INSERT",
+    ),
+    await expectFail(
+      read,
+      "UPDATE permits SET status = 'released'",
+      "agent-read cannot UPDATE",
+    ),
+    await expectFail(read, "DELETE FROM permits", "agent-read cannot DELETE"),
     await expectOk(
       propose,
       "SELECT count(*) FROM aliases",
@@ -86,14 +96,39 @@ async function main() {
       "agent-propose cannot UPDATE claims",
     ),
     await expectFail(
+      propose,
+      "UPDATE permits SET status = 'released'",
+      "agent-propose cannot UPDATE permits",
+    ),
+    await expectFail(
+      propose,
+      "INSERT INTO assets (code, canonical_name, description) VALUES ('x', 'x', 'x')",
+      "agent-propose cannot INSERT assets",
+    ),
+    await expectFail(
+      propose,
+      "DELETE FROM isolation_claims",
+      "agent-propose cannot DELETE claims",
+    ),
+    await expectFail(
       execute,
       "INSERT INTO isolation_claims (asset_id, permit_id, crew_id, status) VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'held')",
       "agent-execute cannot INSERT claims",
+    ),
+    await expectFail(
+      execute,
+      "INSERT INTO permits (crew_id, utterance, status) VALUES (gen_random_uuid(), 'nope', 'claim_held')",
+      "agent-execute cannot INSERT permits",
     ),
     await expectOk(
       execute,
       "SELECT count(*) FROM isolation_claims",
       "agent-execute SELECT claims",
+    ),
+    await expectFail(
+      execute,
+      "SELECT count(*) FROM aliases",
+      "agent-execute cannot SELECT aliases",
     ),
   ];
 

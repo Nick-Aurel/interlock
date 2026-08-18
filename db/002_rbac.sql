@@ -5,9 +5,15 @@
 
 USE interlock;
 
-CREATE USER IF NOT EXISTS "agent-read" WITH PASSWORD 'interlock-read-dev';
-CREATE USER IF NOT EXISTS "agent-propose" WITH PASSWORD 'interlock-propose-dev';
-CREATE USER IF NOT EXISTS "agent-execute" WITH PASSWORD 'interlock-execute-dev';
+-- Insecure local clusters reject WITH PASSWORD. User names still carry
+-- privileges. Set passwords on a secure / ccloud cluster with ALTER USER.
+CREATE USER IF NOT EXISTS "agent-read";
+CREATE USER IF NOT EXISTS "agent-propose";
+CREATE USER IF NOT EXISTS "agent-execute";
+
+GRANT CONNECT ON DATABASE interlock TO "agent-read";
+GRANT CONNECT ON DATABASE interlock TO "agent-propose";
+GRANT CONNECT ON DATABASE interlock TO "agent-execute";
 
 GRANT SELECT ON TABLE
   assets, aliases, isolation_claims, permits, precedents, audit_events, crews, audit_ccloud

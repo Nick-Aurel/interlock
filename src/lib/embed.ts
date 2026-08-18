@@ -16,6 +16,15 @@ export type ParsedRequest = {
   notes: string;
 };
 
+const PARSE_SYSTEM = `You extract isolation INTENT from a field crew utterance.
+Return JSON only with exactly these keys: {"intent":"isolate"|"release"|"unknown","notes":string}
+
+Rules:
+- Do not name, guess, emit, or recommend asset IDs, asset codes, UUIDs, or equipment identifiers.
+- Do not resolve nicknames to equipment. Alias resolution is not your job.
+- notes may describe the kind of work in plain language. Never a specific asset key.
+- If the utterance is not a clear isolate or release request, intent is unknown.`;
+
 function allowLocal(): boolean {
   return process.env.INTERLOCK_LOCAL_EMBED === "1";
 }
@@ -23,7 +32,22 @@ function allowLocal(): boolean {
 function client(): BedrockRuntimeClient {
   return new BedrockRuntimeClient({
     region: process.env.AWS_REGION || "us-east-1",
+    maxAttempts: 1,
+    ...(process.env.BEDROCK_ENDPOINT
+      ? { endpoint: process.env.BEDROCK_ENDPOINT }
+      : {}),
   });
+}
+
+/**
+ * Keep only intent + notes. Asset IDs, codes, and any extra model fields
+ * are dropped so the LLM cannot choose what the mutex keys on.
+ */
+export function parsedFromModel(raw: unknown): ParsedRequest {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const intent =
+    obj.intent === "isolate" || obj.intent === "release" ? obj.intent : "unknown";
+  return { intent, notes: String(obj.notes ?? "") };
 }
 
 export async function embedText(text: string): Promise<number[]> {
@@ -71,7 +95,7 @@ export async function parseUtterance(text: string): Promise<ParsedRequest> {
       : /isolat|lock|hold|tag/.test(lower)
         ? "isolate"
         : "unknown";
-    return { intent, notes: "local parser" };
+    return parsedFromModel({ intent, notes: "local parser" });
   }
 
   const modelId =
@@ -87,10 +111,11 @@ export async function parseUtterance(text: string): Promise<ParsedRequest> {
         body: JSON.stringify({
           anthropic_version: "bedrock-2023-05-31",
           max_tokens: 256,
+          system: PARSE_SYSTEM,
           messages: [
             {
               role: "user",
-              content: `Extract isolation intent from this crew utterance. Do not pick asset IDs. Return JSON only: {"intent":"isolate"|"release"|"unknown","notes":string}\n\nUtterance: ${text}`,
+              content: `Utterance: ${text}`,
             },
           ],
         }),
@@ -100,12 +125,9 @@ export async function parseUtterance(text: string): Promise<ParsedRequest> {
     const raw =
       payload.content?.[0]?.text || payload.outputText || payload.completion;
     const json = JSON.parse(String(raw).replace(/```json|```/g, "").trim());
-    const intent =
-      json.intent === "isolate" || json.intent === "release"
-        ? json.intent
-        : "unknown";
-    return { intent, notes: String(json.notes || "") };
+    return parsedFromModel(json);
   } catch (err) {
+    if (err instanceof MemoryUnavailableError) throw err;
     throw new MemoryUnavailableError(
       `request parser unavailable: ${(err as Error).message}`,
     );

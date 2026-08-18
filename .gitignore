@@ -9,3 +9,4 @@ dist/
 lambda-dist/
 certs/
 cockroach-data/
+*.tsbuildinfo

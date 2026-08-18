@@ -13,6 +13,7 @@
     "test:grant": "tsx tests/grant.test.ts",
     "test:concurrency": "tsx scripts/concurrency-test.ts",
     "test:rbac": "tsx scripts/verify-rbac.ts",
+    "test:bedrock": "tsx tests/bedrock.test.ts",
     "cluster:start": "bash scripts/start-cluster.sh",
     "cluster:stop": "bash scripts/stop-cluster.sh",
     "kill-node": "bash scripts/kill-node.sh",

@@ -5,6 +5,7 @@ import pg from "pg";
 const files = [
   "001_schema.sql",
   "004_vector_indexes.sql",
+  "002_rbac.sql",
 ];
 
 function loadEnv() {

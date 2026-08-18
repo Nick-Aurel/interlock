@@ -1,5 +1,6 @@
 import type pg from "pg";
 import {
+  isRetryError,
   isUniqueViolation,
   proposePool,
   executePool,
@@ -7,7 +8,19 @@ import {
   toVectorLiteral,
   withSerializable,
 } from "./db";
-import { embedText, parseUtterance, MemoryUnavailableError } from "./embed";
+import {
+  embedText,
+  parseUtterance,
+  MemoryUnavailableError,
+  type ParsedRequest,
+} from "./embed";
+
+class ClaimCollisionError extends Error {
+  constructor() {
+    super("held-claim collision");
+    this.name = "ClaimCollisionError";
+  }
+}
 
 export const COSINE_DISTANCE_CUTOFF = 0.35;
 export const ALIAS_LIMIT = 16;
@@ -228,6 +241,66 @@ async function writeRefusal(args: {
   return permitId;
 }
 
+function closed(input: GrantInput, utterance: string, message: string): GrantDecision {
+  return {
+    kind: "memory_unavailable",
+    permitId: null,
+    crewId: input.crewId,
+    utterance,
+    reason: `${message}. No permit issued. Work stops.`,
+    implicatedAssetIds: [],
+    implicatedAssets: [],
+    aliases: [],
+    precedents: [],
+    humanMustAuthorize: true,
+  };
+}
+
+function decisionFromAssets(
+  assets: ResolvedAsset[],
+  aliases: AliasHit[],
+  extra: Pick<GrantDecision, "kind" | "permitId" | "crewId" | "utterance" | "reason"> &
+    Partial<GrantDecision>,
+): GrantDecision {
+  return {
+    implicatedAssetIds: assets.map((a) => a.assetId),
+    implicatedAssets: assets.map((a) => ({
+      id: a.assetId,
+      code: a.code,
+      canonicalName: a.canonicalName,
+    })),
+    aliases,
+    precedents: extra.precedents ?? [],
+    humanMustAuthorize: true,
+    ...extra,
+  };
+}
+
+async function claimAssets(
+  client: pg.PoolClient,
+  assetIds: string[],
+  permitId: string,
+  crewId: string,
+): Promise<void> {
+  let claimed = 0;
+  for (const assetId of assetIds) {
+    try {
+      const ins = await client.query<{ asset_id: string }>(
+        `INSERT INTO isolation_claims (asset_id, permit_id, crew_id, status)
+         VALUES ($1, $2, $3, 'held')
+         ON CONFLICT (asset_id) WHERE status = 'held' DO NOTHING
+         RETURNING asset_id`,
+        [assetId, permitId, crewId],
+      );
+      if (ins.rowCount === 1) claimed += 1;
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new ClaimCollisionError();
+      throw err;
+    }
+  }
+  if (claimed !== assetIds.length) throw new ClaimCollisionError();
+}
+
 export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
   const utterance = input.utterance.trim();
   if (!utterance) {
@@ -246,22 +319,41 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
   }
 
   let embedding: number[];
+  let parsed: ParsedRequest;
   try {
+    // Parse is intent-only. Asset IDs in the model output are discarded.
+    parsed = await parseUtterance(utterance);
     embedding = input.embedding ?? (await embedText(utterance));
-    if (!input.embedding) {
-      await parseUtterance(utterance);
-    }
   } catch (err) {
     const message =
       err instanceof MemoryUnavailableError
         ? err.message
         : `memory layer unavailable: ${(err as Error).message}`;
-    return {
-      kind: "memory_unavailable",
-      permitId: null,
+    return closed(input, utterance, message);
+  }
+
+  const vector = toVectorLiteral(embedding);
+
+  if (parsed.intent !== "isolate") {
+    const reason =
+      parsed.intent === "release"
+        ? "Release is a human-authorized status transition, not a new isolation claim. Escalate to human authority."
+        : "Intent unclear. The agent does not invent an asset ID. Escalate to human authority.";
+    const id = await writeRefusal({
       crewId: input.crewId,
       utterance,
-      reason: `${message}. No permit issued. Work stops.`,
+      vector,
+      reason,
+      action: "escalate",
+      implicated: [],
+      aliases: [],
+    });
+    return {
+      kind: "escalated",
+      permitId: id,
+      crewId: input.crewId,
+      utterance,
+      reason,
       implicatedAssetIds: [],
       implicatedAssets: [],
       aliases: [],
@@ -270,19 +362,41 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
     };
   }
 
-  const vector = toVectorLiteral(embedding);
   const permitId = crypto.randomUUID();
 
   try {
     const result = await withSerializable(proposePool(), async (client) => {
       const { assets, aliases } = await resolveScope(client, vector);
       if (assets.length === 0) {
-        return { kind: "empty" as const, assets, aliases, precedents: [] };
+        const reason =
+          "Alias resolution returned nothing. The agent does not invent an asset ID. Escalate to human authority.";
+        await client.query(
+          `INSERT INTO permits (
+              id, crew_id, utterance, utterance_embedding, status, reason
+            ) VALUES ($1, $2, $3, $4::vector, 'escalated', $5)`,
+          [permitId, input.crewId, utterance, vector, reason],
+        );
+        await client.query(
+          `INSERT INTO audit_events (permit_id, crew_id, action, detail)
+           VALUES ($1, $2, 'escalate', $3::jsonb)`,
+          [
+            permitId,
+            input.crewId,
+            JSON.stringify({
+              reason,
+              aliases: aliases.slice(0, 8),
+              parserIntent: parsed.intent,
+            }),
+          ],
+        );
+        return { kind: "empty" as const, assets, aliases, precedents: [], reason };
       }
 
       const assetIds = assets.map((a) => a.assetId);
       const precedents = await recallPrecedents(client, vector, assetIds);
 
+      // Permit row first: isolation_claims.permit_id is a foreign key.
+      // Claims follow in the same txn so a collision rolls both back.
       await client.query(
         `INSERT INTO permits (
             id, crew_id, utterance, utterance_embedding, status, reason
@@ -295,14 +409,7 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
           "Claim held. Human authority must still authorize work.",
         ],
       );
-
-      for (const assetId of assetIds) {
-        await client.query(
-          `INSERT INTO isolation_claims (asset_id, permit_id, crew_id, status)
-           VALUES ($1, $2, $3, 'held')`,
-          [assetId, permitId, input.crewId],
-        );
-      }
+      await claimAssets(client, assetIds, permitId, input.crewId);
 
       await client.query(
         `INSERT INTO audit_events (permit_id, crew_id, action, detail)
@@ -321,23 +428,12 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
     });
 
     if (result.kind === "empty") {
-      const reason =
-        "Alias resolution returned nothing. The agent does not invent an asset ID. Escalate to human authority.";
-      const id = await writeRefusal({
-        crewId: input.crewId,
-        utterance,
-        vector,
-        reason,
-        action: "escalate",
-        implicated: [],
-        aliases: result.aliases,
-      });
       return {
         kind: "escalated",
-        permitId: id,
+        permitId,
         crewId: input.crewId,
         utterance,
-        reason,
+        reason: result.reason,
         implicatedAssetIds: [],
         implicatedAssets: [],
         aliases: result.aliases,
@@ -346,63 +442,38 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
       };
     }
 
-    return {
+    return decisionFromAssets(result.assets, result.aliases, {
       kind: "claim_held",
       permitId,
       crewId: input.crewId,
       utterance,
       reason: "Claim held. Human authority must still authorize work.",
-      implicatedAssetIds: result.assets.map((a) => a.assetId),
-      implicatedAssets: result.assets.map((a) => ({
-        id: a.assetId,
-        code: a.code,
-        canonicalName: a.canonicalName,
-      })),
-      aliases: result.aliases,
       precedents: result.precedents,
-      humanMustAuthorize: true,
-    };
+    });
   } catch (err) {
     if (err instanceof MemoryUnavailableError) {
-      return {
-        kind: "memory_unavailable",
-        permitId: null,
-        crewId: input.crewId,
-        utterance,
-        reason: `${err.message}. No permit issued. Work stops.`,
-        implicatedAssetIds: [],
-        implicatedAssets: [],
-        aliases: [],
-        precedents: [],
-        humanMustAuthorize: true,
-      };
+      return closed(input, utterance, err.message);
     }
 
     const dbDown =
       (err as { code?: string }).code === "ECONNREFUSED" ||
       /connect|unavailable|timeout/i.test((err as Error).message || "");
-    if (dbDown) {
-      return {
-        kind: "memory_unavailable",
-        permitId: null,
-        crewId: input.crewId,
+    if (dbDown || isRetryError(err)) {
+      return closed(
+        input,
         utterance,
-        reason:
-          "Isolation memory is unreachable. No permit issued. Work stops.",
-        implicatedAssetIds: [],
-        implicatedAssets: [],
-        aliases: [],
-        precedents: [],
-        humanMustAuthorize: true,
-      };
+        dbDown
+          ? "Isolation memory is unreachable"
+          : "Isolation memory could not serialize this grant",
+      );
     }
 
-    if (!isUniqueViolation(err)) {
+    if (!(err instanceof ClaimCollisionError) && !isUniqueViolation(err)) {
       throw err;
     }
   }
 
-  // Unique collision on held claim: re-resolve for the reason, then refuse.
+  // Mutex collision: the grant txn rolled back. Name the holder, then refuse.
   const scopeClient = await proposePool().connect();
   let assets: ResolvedAsset[] = [];
   let aliases: AliasHit[] = [];
@@ -442,25 +513,16 @@ export async function grantClaim(input: GrantInput): Promise<GrantDecision> {
     collidingPermitId: holder?.permitId,
   });
 
-  return {
+  return decisionFromAssets(assets, aliases, {
     kind: "refused",
     permitId: refusedId,
     crewId: input.crewId,
     utterance,
     reason,
-    implicatedAssetIds: assets.map((a) => a.assetId),
-    implicatedAssets: assets.map((a) => ({
-      id: a.assetId,
-      code: a.code,
-      canonicalName: a.canonicalName,
-    })),
     holdingCrewName: holder?.crewName,
     collidingPermitId: holder?.permitId,
     collidingUtterance: holder?.utterance,
-    aliases,
-    precedents: [],
-    humanMustAuthorize: true,
-  };
+  });
 }
 
 export async function releaseClaim(permitId: string): Promise<{
