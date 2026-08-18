@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#0f1410"/>
+  <text x="40" y="48" fill="#e8efe6" font-family="sans-serif" font-size="28" font-weight="600">Interlock  isolation memory</text>
+  <text x="40" y="76" fill="#9aa894" font-family="sans-serif" font-size="14">The agent grants or refuses the claim. A human still authorizes work.</text>
+
+  <rect x="40" y="110" width="220" height="90" fill="#1a211c" stroke="#81b29a"/>
+  <text x="150" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Crew UI</text>
+  <text x="150" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">plain-language request</text>
+
+  <rect x="320" y="110" width="240" height="90" fill="#1a211c" stroke="#81b29a"/>
+  <text x="440" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Lambda mediation</text>
+  <text x="440" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">one invocation per request</text>
+
+  <rect x="620" y="90" width="240" height="70" fill="#1a211c" stroke="#f2cc8f"/>
+  <text x="740" y="120" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">Amazon Bedrock</text>
+  <text x="740" y="142" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">Titan embed + Claude parse</text>
+
+  <rect x="620" y="180" width="240" height="70" fill="#1a211c" stroke="#81b29a"/>
+  <text x="740" y="210" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">CockroachDB</text>
+  <text x="740" y="232" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">SERIALIZABLE grant txn</text>
+
+  <rect x="920" y="110" width="240" height="90" fill="#1a211c" stroke="#9aa894"/>
+  <text x="1040" y="148" text-anchor="middle" fill="#e8efe6" font-family="sans-serif" font-size="16">MCP agent-read</text>
+  <text x="1040" y="172" text-anchor="middle" fill="#9aa894" font-family="sans-serif" font-size="12">read-only, never writes</text>
+
+  <line x1="260" y1="155" x2="320" y2="155" stroke="#81b29a" marker-end="url(#arrow)"/>
+  <line x1="560" y1="140" x2="620" y2="125" stroke="#f2cc8f"/>
+  <line x1="560" y1="170" x2="620" y2="215" stroke="#81b29a"/>
+  <line x1="860" y1="215" x2="920" y2="155" stroke="#9aa894"/>
+
+  <rect x="40" y="300" width="1120" height="280" fill="#142018" stroke="#2c382f"/>
+  <text x="60" y="336" fill="#81b29a" font-family="sans-serif" font-size="16">Grant transaction (agent-propose)  one SERIALIZABLE unit</text>
+  <text x="60" y="372" fill="#e8efe6" font-family="sans-serif" font-size="14">1. SCOPE  Vector-search aliases (and active permit text). Over-fetch, then keep asset_ids under a cosine cutoff. ANN never decides conflict.</text>
+  <text x="60" y="408" fill="#e8efe6" font-family="sans-serif" font-size="14">2. MUTEX  INSERT isolation_claims. Partial unique index on asset_id WHERE status='held'. Collision ’ refuse, name the holding crew.</text>
+  <text x="60" y="444" fill="#e8efe6" font-family="sans-serif" font-size="14">3. RECALL  Vector-search precedents on the same snapshot. Display only.</text>
+  <text x="60" y="480" fill="#e8efe6" font-family="sans-serif" font-size="14">4. LEDGER  Write permit + audit_events in the same commit. Fail closed if DB or embeddings are down.</text>
+  <text x="60" y="528" fill="#9aa894" font-family="sans-serif" font-size="14">Service accounts: agent-read SELECT · agent-propose INSERT grant path · agent-execute UPDATE release</text>
+  <text x="60" y="552" fill="#9aa894" font-family="sans-serif" font-size="14">ccloud: node kill, RBAC provision, audit-log export ’ S3. EXPERIMENTAL_AUDIT on permits and isolation_claims.</text>
+
+  <text x="40" y="640" fill="#e8efe6" font-family="sans-serif" font-size="14">Invariant: two crews must never hold conflicting isolation state on the same asset.</text>
+  <text x="40" y="664" fill="#9aa894" font-family="sans-serif" font-size="14">If the memory layer is unavailable, no permit is issued and work stops.</text>
+</svg>

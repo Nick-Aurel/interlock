@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.tools/
+*.log
+coverage/
+dist/
+.DS_Store
+lambda-dist/
+certs/
+cockroach-data/
